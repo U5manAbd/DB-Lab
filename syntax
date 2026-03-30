@@ -1,0 +1,74 @@
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(50) UNIQUE,
+    age INT CHECK (age >= 18),
+    dept_id INT DEFAULT 1
+);
+
+ALTER TABLE Students ADD phone_number VARCHAR(15);
+
+ALTER TABLE Students 
+ADD CONSTRAINT chk_age CHECK (age >= 18);
+
+ALTER TABLE Students 
+ADD CONSTRAINT uni_email UNIQUE (email);
+
+ALTER TABLE Students 
+ADD CONSTRAINT fk_dept 
+FOREIGN KEY (dept_id) REFERENCES Departments(dept_id);
+
+ALTER TABLE Students 
+DROP CONSTRAINT chk_age;
+
+ALTER TABLE Students 
+RENAME COLUMN name TO full_name;
+
+ALTER TABLE Students 
+RENAME TO Enrolled_Students;
+
+ALTER TABLE Students 
+DROP COLUMN phone_number;
+
+CREATE VIEW Biology_Students AS
+SELECT name, email FROM Students WHERE dept_id = 2;
+
+DROP TABLE Students;
+DROP VIEW Biology_Students;
+
+INSERT INTO Students (student_id, name, age)
+VALUES (1, 'Ali', 20), (2, 'Sara', 22), (3, 'Zain', 19);
+
+UPDATE Students SET dept_id = 5 WHERE student_id = 1;
+
+DELETE FROM Students WHERE age < 18;
+
+SELECT s.name, d.dept_name 
+FROM Students s JOIN Departments d ON s.dept_id = d.dept_id;
+
+SELECT s.name, g.grade 
+FROM Students s LEFT JOIN Grades g ON s.student_id = g.student_id;
+
+SELECT e.name AS Emp, m.name AS Boss 
+FROM Employees e JOIN Employees m ON e.manager_id = m.emp_id;
+
+SELECT * FROM Students NATURAL JOIN Departments;
+
+SELECT name FROM Students UNION SELECT name FROM Instructors;
+
+SELECT city FROM Campuses INTERSECT SELECT city FROM Hostels;
+
+SELECT student_id FROM Students EXCEPT SELECT student_id FROM Graduates;
+
+SELECT dept_id, AVG(age) 
+FROM Students 
+GROUP BY dept_id 
+HAVING AVG(age) > 20;
+
+SELECT name FROM Students 
+WHERE dept_id = (SELECT dept_id FROM Departments WHERE dept_name = 'CS');
+
+SELECT name FROM Students 
+WHERE student_id NOT IN (SELECT student_id FROM Exam_Registrations);
+
+CREATE TABLE Archive_Students AS SELECT * FROM Students;
